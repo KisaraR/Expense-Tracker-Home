@@ -1,3 +1,9 @@
-self.addEventListener('fetch', (event) => {
-  // Minimal fetch handler required for Chrome PWA installability
+self.addEventListener("install", () => {
+  self.skipWaiting();
 });
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener("fetch", () => {});
