@@ -1,22 +1,17 @@
 {
-  "name": "Expense Tracker",
+  "id": "/expense-tracker",
+  "name": "Family Expenses",
   "short_name": "Expenses",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#090f24",
-  "theme_color": "#090f24",
+  "background_color": "#0f766e",
+  "theme_color": "#0f766e",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23090f24'/%3E%3Ctext x='96' y='125' font-size='100' text-anchor='middle' fill='%2322c55e' font-family='sans-serif' font-weight='bold'%3E%24%3C/text%3E%3C/svg%3E",
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
       "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%23090f24'/%3E%3Ctext x='256' y='330' font-size='260' text-anchor='middle' fill='%2322c55e' font-family='sans-serif' font-weight='bold'%3E%24%3C/text%3E%3C/svg%3E",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
