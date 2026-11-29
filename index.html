@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Family Expenses by Kisara Rajapaksha</title>
+<html lang="en"><head><meta charset="utf-8"><title>Expenses · Kisara Rajapaksha</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Family Expenses">
+<meta name="apple-mobile-web-app-title" content="Expenses · Kisara Rajapaksha">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
@@ -17,7 +17,8 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 main{max-width:520px;margin:0 auto;padding:20px 16px 104px}
-h1{font-size:26px;font-weight:700;margin:4px 0 16px;letter-spacing:-.02em}
+h1{font-size:26px;font-weight:700;margin:4px 0 2px;letter-spacing:-.02em}
+.sub{font-size:13.5px;color:var(--mute);margin:0 0 16px;font-weight:500}
 h2{font-size:15px;font-weight:700;margin:22px 0 10px}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -124,7 +125,7 @@ function dateBar(){const l=dlabel(date);return`<div class="datebar"><button data
 function items(list,showWho){return list.length?list.slice().reverse().map(e=>`<div class="item"><i class="dot" style="background:var(--p${e.p})"></i><div class="t"><b>${esc(e.c)}${showWho?' · '+esc(S.names[e.p]):''}</b>${e.n?`<small>${esc(e.n)}</small>`:''}</div><span class="m">${money(e.a)}</span>${can()?`<button class="x" data-a="del" data-id="${e.id}" aria-label="Delete expense">✕</button>`:''}</div>`).join(''):''}
 function vAdd(){const day=on(date),mine=day.filter(e=>e.p===who);
  const chips=S.names.map((n,i)=>`<button class="chip${i===who?' sel':''}" data-a="who" data-i="${i}" style="--c:var(--p${i})"><i>${esc((n||'?')[0].toUpperCase())}</i><span>${esc(n)}</span><em>${short(sum(day.filter(e=>e.p===i)))}</em></button>`).join('');
- return`<h1>Expenses</h1>${dateBar()}<div class="chips">${chips}</div>
+ return`<h1>Expenses</h1><p class="sub">by Kisara Rajapaksha</p>${dateBar()}<div class="chips">${chips}</div>
  ${can()?'':lockBanner()}<div class="card"${can()?'':' hidden'}><div class="row"><input id="amt" inputmode="decimal" placeholder="Amount (${esc(S.cur)})" aria-label="Amount"><select id="cat" aria-label="Category">${CATS.map(c=>`<option${c===cat?' selected':''}>${c}</option>`).join('')}</select></div>
  <input type="text" id="note" placeholder="Note (optional)" aria-label="Note"><button class="btn" data-a="add">Add expense for ${esc(S.names[who])}</button></div>
  <h2>${esc(S.names[who])}’s expenses · ${money(sum(mine))}</h2><div class="card">${mine.length?items(mine,false):'<div class="empty">No expenses recorded for this day.</div>'}</div>`}
