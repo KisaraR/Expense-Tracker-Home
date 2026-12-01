@@ -95,7 +95,7 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
 const $app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KEY='family-expenses-v1';
-let S={entries:[],names:['Nandana','Thushari','Vinara','Kisara'],cur:'Rs.',theme:'system'};
+let S={entries:[],names:['Nandana','Thushari','Vinara','Kisara'],cur:'Rs.',theme:'system',admins:[]};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const cache=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let cloud=null,online=false,pend=false;
@@ -104,8 +104,8 @@ function pushMeta(){if(cloud)cloud.set(cloud.ref(cloud.db,'meta'),{names:S.names
 function addEntry(e){S.entries.push(e);cache();if(cloud)cloud.set(cloud.ref(cloud.db,'expenses/'+e.id),e).catch(fail)}
 function delEntry(id){S.entries=S.entries.filter(x=>x.id!==id);cache();if(cloud)cloud.remove(cloud.ref(cloud.db,'expenses/'+id)).catch(fail)}
 function clearAll(){S.entries=[];cache();if(cloud)cloud.set(cloud.ref(cloud.db,'expenses'),null).catch(fail)}
-let user=null,msg='';
-const ADM=['gologin','mkadmin','login','logout','addadmin','chpw'];
+let user=null,msg='',resetArmed=false;
+const ADM=['gologin','mkadmin','login','logout','addadmin','chpw','resetadm'];
 const admins=()=>S.admins||[];
 const can=()=>!admins().length||user!==null;
 const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');
@@ -161,18 +161,19 @@ function vSet(){return`<h1>Settings</h1>${adminCard()}<div class="card">
 const lockBanner=()=>`<div class="card lock"><div><b>View only</b><small>Log in as an admin to add or delete expenses.</small></div><button class="btn" data-a="gologin">Log in</button></div>`;
 function adminCard(){const A=admins();let h;
  if(!A.length)h=`<p class="hint">No admin yet, so anyone can edit. Create an admin to lock editing.</p><input type="text" id="an" placeholder="Admin name" maxlength="20"><input type="password" id="ap" placeholder="Password (at least 4 characters)" autocomplete="new-password"><button class="btn" data-a="mkadmin">Create admin</button>`;
- else if(user===null)h=`<p class="hint">Only admins can add, change or delete expenses. Everyone else can view.</p><select id="who">${A.map((x,i)=>`<option value="${i}">${esc(x.n)}</option>`).join('')}</select><input type="password" id="ap" placeholder="Password" autocomplete="current-password"><button class="btn" data-a="login">Log in</button>`;
- else h=`<p class="hint">Signed in as <b>${esc(A[user].n)}</b>.</p><input type="password" id="np" placeholder="New password (at least 4 characters)" autocomplete="new-password"><button class="btn ghost" data-a="chpw">Change my password</button>${A.length<2?`<label class="f">Add the second admin</label><input type="text" id="an2" placeholder="Admin name" maxlength="20"><input type="password" id="ap2" placeholder="Password (at least 4 characters)" autocomplete="new-password"><button class="btn ghost" data-a="addadmin">Add admin</button>`:''}<button class="btn" data-a="logout">Log out</button>`;
+ else if(user===null)h=`<p class="hint">Only admins can add, change or delete expenses. Everyone else can view.</p><select id="who">${A.map((x,i)=>`<option value="${i}">${esc(x.n)}</option>`).join('')}</select><input type="password" id="ap" placeholder="Password" autocomplete="current-password"><button class="btn" data-a="login">Log in</button><button class="btn danger" data-a="resetadm">${resetArmed?'Tap again to clear all admins':'Reset admins'}</button>`;
+ else h=`<p class="hint">Signed in as <b>${esc(A[user].n)}</b>.</p><input type="password" id="np" placeholder="New password (at least 4 characters)" autocomplete="new-password"><button class="btn ghost" data-a="chpw">Change my password</button>${A.length<2?`<label class="f">Add the second admin</label><input type="text" id="an2" placeholder="Admin name" maxlength="20"><input type="password" id="ap2" placeholder="Password (at least 4 characters)" autocomplete="new-password"><button class="btn ghost" data-a="addadmin">Add admin</button>`:''}<button class="btn" data-a="logout">Log out</button><button class="btn danger" data-a="resetadm">${resetArmed?'Tap again to clear all admins':'Reset admins'}</button>`;
  return`<div class="card"><label class="f">Admin access</label>${h}${msg?`<p class="msg">${esc(msg)}</p>`:''}</div>`}
 async function adminAct(a){msg='';const g=id=>{const el=document.getElementById(id);return el?el.value:''};
  try{
-  if(a==='gologin'){tab='set';render();window.scrollTo(0,0);return}
-  if(a==='logout'){user=null}
-  else if(a==='mkadmin'||a==='addadmin'){const k=a==='mkadmin',n=g(k?'an':'an2').trim(),p=g(k?'ap':'ap2');
+  if(a==='gologin'){resetArmed=false;tab='set';render();window.scrollTo(0,0);return}
+  if(a==='logout'){resetArmed=false;user=null}
+  else if(a==='mkadmin'||a==='addadmin'){resetArmed=false;const k=a==='mkadmin',n=g(k?'an':'an2').trim(),p=g(k?'ap':'ap2');
    if(!n||p.length<4)msg='Enter a name and a password of at least 4 characters.';
    else{const s=rnd();S.admins=admins().concat([{n,s,h:await hash(p,s)}]);save();if(k)user=0}}
-  else if(a==='login'){const i=+g('who'),x=admins()[i];if(x&&await hash(g('ap'),x.s)===x.h)user=i;else msg='Wrong password. Try again.'}
-  else if(a==='chpw'){const p=g('np');if(p.length<4)msg='Use at least 4 characters.';else{const x=S.admins[user];x.s=rnd();x.h=await hash(p,x.s);save();msg='Password changed.'}}
+  else if(a==='login'){resetArmed=false;const i=+g('who'),x=admins()[i];if(x&&await hash(g('ap'),x.s)===x.h)user=i;else msg='Wrong password. Try again.'}
+  else if(a==='chpw'){resetArmed=false;const p=g('np');if(p.length<4)msg='Use at least 4 characters.';else{const x=S.admins[user];x.s=rnd();x.h=await hash(p,x.s);save();msg='Password changed.'}}
+  else if(a==='resetadm'){if(!resetArmed){resetArmed=true;msg='Tap Reset admins again to remove all admin logins.';}else{resetArmed=false;user=null;S.admins=[];save();msg='All admins removed. You can create new logins now.'}}
  }catch(e){msg='Secure sign-in isn’t available in this browser.'}
  render()}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),4000)}
@@ -204,7 +205,7 @@ async function startCloud(){if(!S.cloud)return;
 function applyTheme(){const r=document.documentElement;S.theme==='system'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',S.theme)}
 function render(){pend=false;const y=window.scrollY;$app.innerHTML=tab==='add'?vAdd():tab==='total'?vTotal():vSet();
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));window.scrollTo(0,y)}
-document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;armed=false;msg='';window.scrollTo(0,0);render()});
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;armed=false;resetArmed=false;msg='';window.scrollTo(0,0);render()});
 $app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(ADM.includes(a)){adminAct(a);return}
  if(a==='prev'){shift(-1);cm=null;render()}else if(a==='next'){shift(1);cm=null;render()}
  else if(a==='cmon'){const ym=cm||date.slice(0,7),[Y,M]=ym.split('-').map(Number),d=new Date(Y,M-1+(+b.dataset.v),1);cm=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');render()}
